@@ -1,0 +1,88 @@
+#include <iostream>
+#include <vector>
+#include <stack>
+#include <unordered_map>
+#include <algorithm>
+using namespace std;
+
+vector<int> findEulerianPath(vector<vector<int>>& adj, vector<int>& indeg, vector<int>& outdeg, int n) {
+    
+    // list to store final circuit
+    vector<int> circuit;
+    int st = 0, end = 0, node;
+    
+    for (int i = 0; i < n; i++) {
+      if ((outdeg[i] - indeg[i] > 1) || (indeg[i] - outdeg[i] > 1)) return circuit;
+      else if ((outdeg[i] - indeg[i]) == 1) {st++; node = i;}
+      else if ((indeg[i] - outdeg[i]) == 1) {end++; }
+    }
+    // cout << "st " << st << " end " << end << "\n"; 
+    if (!(st == 0 && end == 0) && !(st == 1 && end == 1)) return circuit;
+// Maintain a stack to keep vertices
+    // We can start from any vertex, here we start with 0
+    vector<int> currPath;
+    currPath.push_back(node);
+
+    while (currPath.size() > 0) {
+        int currNode = currPath[currPath.size() - 1];
+
+        // If there's remaining edge in adjacency list
+        // of the current vertex
+        if (adj[currNode].size() > 0) {
+            
+            // Find and remove the next vertex that is
+            // adjacent to the current vertex
+            int nextNode = adj[currNode].back();
+            adj[currNode].pop_back();
+
+            // Push the new vertex to the stack
+            currPath.push_back(nextNode);
+        }
+
+        // back-track to find remaining circuit
+        else {
+            // Remove the current vertex and
+            // put it in the circuit
+            circuit.push_back(currPath.back());
+            currPath.pop_back();
+        }
+    }
+
+    // reverse the result vector 
+    reverse(circuit.begin(), circuit.end());
+    
+    return circuit;
+}
+
+int main() {
+    int n = 5;  // Example: 3 edges
+    vector<int> v = {0, 1, 2, 3, 0};  // First nodes of edges
+    vector<int> p = {1, 2, 3, 0, 2};  // Second nodes of edges
+    
+    // Build adjacency list and degree count
+    vector<vector<int>> adj(n);
+    vector<int> indeg(n, 0), outdeg(n, 0);
+    
+    for (int i = 0; i < n; i++) {
+        adj[v[i]].push_back(p[i]);
+        outdeg[v[i]]++;
+        indeg[p[i]]++;
+    }
+    // for (int i = 0; i < n; i++) cout << " outdeg[" << i << "] " << outdeg[i];
+    // cout << "\n";
+    // for (int i = 0; i < n; i++) cout << " indeg[" << i << "] " << indeg[i];
+    // cout << "\n";
+    auto path = findEulerianPath(adj, indeg, outdeg, n);
+    
+    if (path.empty()) {
+        cout << "NO Eulerian path exists\n";
+    } else {
+        cout << "Eulerian path: ";
+        for (int node : path) {
+            cout << node << " ";
+        }
+        cout << "\n";
+    }
+    
+    return 0;
+}
